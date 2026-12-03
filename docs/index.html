@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="在瀏覽器中重新著色、漸層映射、像素化、ASCII 點陣、半色調與匯出圖片。">
   <title>影像處理工具</title>
-  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./style.css?v=20261204-spacing">
   <script defer src="./vendor/xlsx.full.min.js"></script>
   <script defer src="./vendor/noto-sans-mono-ascii.js"></script>
   <script defer src="./app.js?v=20261204"></script>
@@ -36,7 +36,7 @@
           </form>
           <ol id="palette" class="palette" aria-label="色票順序"></ol>
           <label class="file excel">匯入 Excel 色票<input id="excel-file" type="file" accept=".xls,.xlsx" aria-describedby="excel-hint"></label>
-          <p id="excel-hint" class="tool-hint">請在第一張工作表的 A 欄每列填入一個色碼（如 <code>#E24559</code>），可留空列，無需欄名。</p>
+          <p id="excel-hint" class="ascii-hint">請在第一張工作表的 A 欄每列填入一個色碼（如 <code>#E24559</code>），可留空列，無需欄名。</p>
         </section>
         <section>
           <div class="row operations">
@@ -66,7 +66,7 @@
               <label>行距（px）<input id="ascii-leading" type="number" min="0" max="64" value="2" required></label>
               <label>字色<input id="ascii-color" type="color" value="#e24559"></label>
             </div>
-            <p id="ascii-hint" class="tool-hint">輸入一個英文字母、數字或 ASCII 符號。用透明底圖片可保留物件輪廓。</p>
+            <p id="ascii-hint" class="ascii-hint">輸入一個英文字母、數字或 ASCII 符號。用透明底圖片可保留物件輪廓。</p>
             <button id="ascii-generate" class="primary" type="submit" disabled>產生點陣</button>
           </form>
         </section>
@@ -89,7 +89,7 @@
               </label>
               <label>網點顏色<input id="halftone-color" type="color" value="#e24559"></label>
             </div>
-            <p class="tool-hint">暗部圓點較大，亮度達到臨界值的區域留白，匯出時為透明。</p>
+            <p class="ascii-hint">暗部圓點較大，亮度達到臨界值的區域留白，匯出時為透明。</p>
             <button id="halftone-generate" class="primary" type="submit" disabled>產生半色調</button>
           </form>
         </section>
