@@ -73,8 +73,7 @@ h2 { font-size: 1rem; }
 .palette code { margin-right: auto; font-size: .85rem; }
 .palette button { min-width: 1.9rem; min-height: 1.9rem; padding: .15rem .3rem; }
 .swatch { width: 1.05rem; height: 1.05rem; border: 1px solid #ffffff40; border-radius: .2rem; flex: none; }
-.palette-empty, .grid-label, .status { color: var(--muted); font-size: .875rem; }
-.palette-empty { margin: .7rem 0; }
+.grid-label, .status { color: var(--muted); font-size: .875rem; }
 .excel { width: 100%; }
 .operations > button { flex: 1; }
 .grid-label { display: block; margin-bottom: .4rem; }

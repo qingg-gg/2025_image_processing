@@ -171,7 +171,6 @@ function readHex(input) {
 function renderPalette() {
   const list = byId('palette');
   list.replaceChildren();
-  byId('palette-empty').hidden = palette.length > 0;
   palette.forEach((color, index) => {
     const item = document.createElement('li');
     const swatch = document.createElement('span');

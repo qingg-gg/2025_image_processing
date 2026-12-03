@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./vendor/xlsx.full.min.js"></script>
   <script defer src="./vendor/noto-sans-mono-ascii.js"></script>
-  <script defer src="./app.js"></script>
+  <script defer src="./app.js?v=20261204"></script>
 </head>
 <body>
   <header class="top">
@@ -34,7 +34,6 @@
             <input id="hex" type="text" placeholder="#RRGGBB" aria-label="Hex 色碼" autocapitalize="characters" autocomplete="off">
             <button type="submit">新增</button>
           </form>
-          <p id="palette-empty" class="palette-empty">加入色票後可重新著色或套用漸層。</p>
           <ol id="palette" class="palette" aria-label="色票順序"></ol>
           <label class="file excel">匯入 Excel 色票<input id="excel-file" type="file" accept=".xls,.xlsx" aria-describedby="excel-hint"></label>
           <p id="excel-hint" class="tool-hint">請在第一張工作表的 A 欄每列填入一個色碼（如 <code>#E24559</code>），可留空列，無需欄名。</p>
