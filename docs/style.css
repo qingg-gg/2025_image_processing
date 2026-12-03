@@ -58,12 +58,7 @@ button:disabled { opacity: .45; cursor: default; }
 }
 .tools section { padding: 1.1rem; }
 .tools section + section { border-top: 1px solid var(--border); }
-h2 { font-size: 1rem; }
-.section-title, figcaption { display: flex; align-items: center; justify-content: space-between; gap: .7rem; }
-.tools h2 { margin-bottom: .8rem; }
-.section-title { margin-bottom: .7rem; }
-.section-title h2 { margin: 0; }
-.quiet { background: transparent; border-color: transparent; min-height: auto; padding: .25rem .4rem; color: var(--muted); }
+figcaption { display: flex; align-items: center; justify-content: space-between; gap: .7rem; }
 .row input:not([type="color"]) { min-width: 0; width: 100%; padding: .45rem .65rem; }
 .paint { display: grid; place-items: center; flex: 0 0 2.55rem; height: 2.55rem; border: 1px solid var(--border); border-radius: .55rem; background: var(--control); }
 .paint input { cursor: pointer; background: transparent; border: 0; padding: .2rem; width: 1.8rem; height: 1.9rem; }

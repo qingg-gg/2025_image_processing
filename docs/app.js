@@ -52,7 +52,6 @@ function refreshControls() {
   byId('png').disabled = busy || !hasResult;
   byId('svg').disabled = busy || !hasResult;
   byId('continue-processing').disabled = busy || !hasResult;
-  byId('clear').disabled = busy || palette.length === 0;
   for (const control of document.querySelectorAll('#sample, input, #ascii-weight, #palette button, #color-form button')) {
     control.disabled = busy || control.dataset.edge === 'true';
   }
@@ -216,13 +215,6 @@ byId('color-form').onsubmit = (event) => {
     status(error.message, true);
   }
 };
-byId('clear').onclick = () => {
-  palette.length = 0;
-  renderPalette();
-  byId('hex').focus();
-  status('已清空調色盤。');
-};
-
 bindFile('excel-file', (file) => perform('正在讀取工作簿…', async () => {
   if (!window.XLSX) throw new Error('Excel 讀取元件未載入。');
   if (!/\.xlsx?$/i.test(file.name)) throw new Error('請選擇 .xls 或 .xlsx 檔案。');

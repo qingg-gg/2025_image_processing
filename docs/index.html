@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="./style.css?v=20261204-spacing">
   <script defer src="./vendor/xlsx.full.min.js"></script>
   <script defer src="./vendor/noto-sans-mono-ascii.js"></script>
-  <script defer src="./app.js?v=20261204"></script>
+  <script defer src="./app.js?v=20261204-palette"></script>
 </head>
 <body>
   <header class="top">
@@ -28,10 +28,10 @@
     <aside class="tools" aria-label="影像工具">
       <div class="tool-panel" id="color-panel" role="tabpanel" aria-labelledby="color-tab">
         <section>
-          <div class="section-title"><h2>調色盤</h2><button id="clear" type="button" class="quiet" disabled>清空</button></div>
+          <label class="grid-label" for="hex">色票</label>
           <form id="color-form" class="row">
+            <input id="hex" type="text" placeholder="#RRGGBB" autocapitalize="characters" autocomplete="off">
             <label class="paint" aria-label="選擇色票"><input id="picker" type="color" value="#7068ed" aria-label="挑選顏色"></label>
-            <input id="hex" type="text" placeholder="#RRGGBB" aria-label="Hex 色碼" autocapitalize="characters" autocomplete="off">
             <button type="submit">新增</button>
           </form>
           <ol id="palette" class="palette" aria-label="色票順序"></ol>
