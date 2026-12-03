@@ -2,10 +2,10 @@
 
 在瀏覽器中上傳圖片或載入範例，即可製作不同的圖像效果。
 
-https://qingg-gg.github.io/2025_image_processing/
-
 - **調整顏色**：用自訂調色盤重新著色或套用漸層，可匯入 Excel 色票。
 - **像素化**：調整橫向格數，將圖片轉成像素圖。
 - **ASCII 點陣**：用指定的 ASCII 字元組成圖案。
 - **半色調**：依圖片亮度產生大小不同的圓點。
 - **繼續處理與下載**：將結果用於下一個工具，或匯出 PNG、SVG。
+
+網址：https://qingg-gg.github.io/2025_image_processing/
