@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="在瀏覽器中重新著色、漸層映射、像素化、ASCII 點陣、半色調與匯出圖片。">
+  <title>影像處理工具</title>
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./vendor/xlsx.full.min.js"></script>
+  <script defer src="./sample.js"></script>
+  <script defer src="./vendor/noto-sans-mono-ascii.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <div><h1>影像處理工具</h1><p>重新著色、漸層映射、像素化、ASCII 點陣與半色調</p></div>
+    </div>
+    <div class="tool-tabs" role="tablist" aria-label="處理模式">
+      <button id="color-tab" type="button" role="tab" aria-controls="color-panel" aria-selected="true">調整顏色</button>
+      <button id="pixel-tab" type="button" role="tab" aria-controls="pixel-panel" aria-selected="false" tabindex="-1">像素化</button>
+      <button id="ascii-tab" type="button" role="tab" aria-controls="ascii-panel" aria-selected="false" tabindex="-1">ASCII 點陣</button>
+      <button id="halftone-tab" type="button" role="tab" aria-controls="halftone-panel" aria-selected="false" tabindex="-1">半色調</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <aside class="tools" aria-label="影像工具">
+      <div class="tool-panel" id="color-panel" role="tabpanel" aria-labelledby="color-tab">
+        <section>
+          <div class="section-title"><h2>調色盤</h2><button id="clear" type="button" class="quiet" disabled>清空</button></div>
+          <form id="color-form" class="row">
+            <label class="paint" aria-label="選擇色票"><input id="picker" type="color" value="#7068ed" aria-label="挑選顏色"></label>
+            <input id="hex" type="text" placeholder="#RRGGBB" aria-label="Hex 色碼" autocapitalize="characters" autocomplete="off">
+            <button type="submit">新增</button>
+          </form>
+          <p id="palette-empty" class="palette-empty">加入色票後可重新著色或套用漸層。</p>
+          <ol id="palette" class="palette" aria-label="色票順序"></ol>
+          <label class="file excel">匯入 Excel 色票<input id="excel-file" type="file" accept=".xls,.xlsx"></label>
+        </section>
+        <section>
+          <div class="row operations">
+            <button id="recolor" type="button" disabled>重新著色</button>
+            <button id="gradient" type="button" disabled>漸層映射</button>
+          </div>
+        </section>
+      </div>
+      <div class="tool-panel" id="pixel-panel" role="tabpanel" aria-labelledby="pixel-tab" hidden>
+        <section>
+          <label class="grid-label" for="grid-width">橫向像素格數</label>
+          <div class="row">
+            <input id="grid-width" type="number" min="1" max="2048" step="1" value="64">
+            <button id="pixelate" type="button" disabled>像素化</button>
+          </div>
+        </section>
+      </div>
+      <div class="tool-panel" id="ascii-panel" role="tabpanel" aria-labelledby="ascii-tab" hidden>
+        <section>
+          <form id="ascii-form">
+            <div class="ascii-fields">
+              <label>字元<input id="ascii-char" type="text" value="*" maxlength="1" pattern="[!-~]" required autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="ascii-hint"></label>
+              <label>橫向格數<input id="ascii-columns" type="number" min="1" max="256" value="64" required></label>
+              <label>字級（px）<input id="ascii-size" type="number" min="4" max="96" value="16" required></label>
+              <label>字重<select id="ascii-weight"><option value="300">細體</option><option value="400" selected>標準</option><option value="700">粗體</option></select></label>
+              <label>字距（px）<input id="ascii-spacing" type="number" min="0" max="64" value="2" required></label>
+              <label>行距（px）<input id="ascii-leading" type="number" min="0" max="64" value="2" required></label>
+              <label>字色<input id="ascii-color" type="color" value="#e24559"></label>
+            </div>
+            <p id="ascii-hint" class="ascii-hint">輸入一個英文字母、數字或 ASCII 符號。用透明底圖片可保留物件輪廓。</p>
+            <button id="ascii-generate" class="primary" type="submit" disabled>產生點陣</button>
+          </form>
+        </section>
+      </div>
+      <div class="tool-panel" id="halftone-panel" role="tabpanel" aria-labelledby="halftone-tab" hidden>
+        <section>
+          <form id="halftone-form">
+            <div class="ascii-fields">
+              <label class="halftone-slider">
+                <span class="halftone-slider-heading">橫向網點數<span class="halftone-slider-value" aria-hidden="true">96</span></span>
+                <input id="halftone-columns" type="range" min="1" max="256" step="1" value="96" data-unit="">
+              </label>
+              <label class="halftone-slider">
+                <span class="halftone-slider-heading">亮度臨界值（%）<span class="halftone-slider-value" aria-hidden="true">85%</span></span>
+                <input id="halftone-cutoff" type="range" min="1" max="100" step="1" value="85" data-unit="%">
+              </label>
+              <label class="halftone-slider">
+                <span class="halftone-slider-heading">最大圓點直徑（格距 %）<span class="halftone-slider-value" aria-hidden="true">95%</span></span>
+                <input id="halftone-diameter" type="range" min="1" max="100" step="1" value="95" data-unit="%">
+              </label>
+              <label>網點顏色<input id="halftone-color" type="color" value="#e24559"></label>
+            </div>
+            <p class="ascii-hint">暗部圓點較大，亮度達到臨界值的區域留白，匯出時為透明。</p>
+            <button id="halftone-generate" class="primary" type="submit" disabled>產生半色調</button>
+          </form>
+        </section>
+      </div>
+    </aside>
+    <div class="board">
+      <div class="previews">
+        <figure>
+          <figcaption><span class="original-title"><span id="source-title">原始圖片</span><span id="filename"></span></span><span id="original-size"></span></figcaption>
+          <div class="stage"><p id="original-empty">開啟圖片或載入範例</p><canvas id="original" role="img" aria-label="原始圖片" hidden></canvas></div>
+          <div class="preview-actions">
+            <button id="sample" type="button">載入範例</button>
+            <label class="file primary">開啟圖片<input id="image-file" type="file" accept=".png,.jpg,.jpeg,.gif,.bmp"></label>
+          </div>
+        </figure>
+        <figure>
+          <figcaption>處理結果 <span id="result-size"></span></figcaption>
+          <div class="stage"><p id="result-empty">處理後的圖片會顯示在這裡</p><canvas id="result" role="img" aria-label="處理結果" hidden></canvas></div>
+          <div class="preview-actions">
+            <button id="png" type="button" class="primary" disabled>下載 PNG</button>
+            <button id="svg" type="button" disabled>下載 SVG</button>
+            <button id="continue-processing" type="button" disabled>繼續處理</button>
+          </div>
+        </figure>
+      </div>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </div>
+  </main>
+</body>
+</html>
