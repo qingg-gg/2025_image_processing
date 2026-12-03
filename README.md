@@ -1,6 +1,8 @@
 # 影像處理工具
 
-在瀏覽器中上傳圖片或載入範例，即可製作不同的圖像效果。[開啟最新版網頁](https://qingg-gg.github.io/2025_image_processing/?v=20261204-spacing)
+在瀏覽器中上傳圖片或載入範例，即可製作不同的圖像效果。
+
+https://qingg-gg.github.io/2025_image_processing/
 
 - **調整顏色**：用自訂調色盤重新著色或套用漸層，可匯入 Excel 色票。
 - **像素化**：調整橫向格數，將圖片轉成像素圖。
