@@ -9,3 +9,17 @@
 - **繼續處理與下載**：將結果用於下一個工具，或匯出 PNG、SVG。
 
 網址：https://qingg-gg.github.io/2025_image_processing/
+
+# 使用範例
+
+原始影像：<img width="382" height="398" alt="圖片 1" src="https://github.com/user-attachments/assets/0a0f5e7f-011c-4212-841e-874a33be52b9" />
+
+調整顏色－重新著色：<img width="382" height="398" alt="sample-result" src="https://github.com/user-attachments/assets/9ff01647-90df-417a-8205-782abecfa048" />
+
+調整顏色－漸層映射：<img width="382" height="398" alt="sample-result (1)" src="https://github.com/user-attachments/assets/ade4e5dc-ab0b-4c7d-8b61-ef08cca3f7f2" />
+
+像素化：<img width="64" height="67" alt="sample-result (2)" src="https://github.com/user-attachments/assets/da0b240a-101d-4c65-9072-4c34fd2462a0" />
+
+ASCII 點陣：<img width="382" height="398" alt="sample-result (3)" src="https://github.com/user-attachments/assets/ecf3b795-12a8-4f63-a753-187e61318554" />
+
+半色調：<img width="382" height="398" alt="sample-result (4)" src="https://github.com/user-attachments/assets/deca8f55-5964-416e-a118-6ef7e4e77786" />
