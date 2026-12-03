@@ -151,7 +151,7 @@ bindFile('image-file', async (file) => {
     URL.revokeObjectURL(url);
   }
 });
-byId('sample').onclick = () => loadImage(sampleImage, 'sample.jpg', true);
+byId('sample').onclick = () => loadImage('./sample.png', 'sample.png', true);
 
 byId('continue-processing').onclick = () => {
   if (!hasResult) return;

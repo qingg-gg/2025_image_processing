@@ -89,7 +89,7 @@ h2 { font-size: 1rem; }
 .halftone-slider-heading { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; }
 .halftone-slider-value { color: inherit; font-variant-numeric: tabular-nums; }
 .halftone-slider input[type="range"] { margin: 0; padding: 0; min-height: 1.5rem; accent-color: var(--accent); }
-.ascii-hint { margin: .75rem 0; color: var(--muted); font-size: .875rem; }
+.tool-hint { margin: .75rem 0; color: var(--muted); font-size: .875rem; }
 #ascii-generate { width: 100%; }
 figcaption > span:not(.original-title) { color: var(--muted); font-size: .85rem; }
 .original-title { min-width: 0; overflow-wrap: anywhere; }
