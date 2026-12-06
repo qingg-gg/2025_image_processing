@@ -75,11 +75,11 @@ figcaption { display: flex; align-items: center; justify-content: space-between;
 .ascii-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
 .ascii-fields label { display: grid; gap: .3rem; color: var(--muted); font-size: .875rem; }
 .ascii-fields input, .ascii-fields select { width: 100%; min-width: 0; padding: .4rem .5rem; }
-.ascii-fields select, .ascii-fields input[type="color"] {
+.ascii-fields select {
   min-height: 2.55rem; border: 1px solid var(--border); border-radius: .55rem;
   background: var(--control); color: inherit; font: inherit;
 }
-.halftone-slider { grid-column: 1 / -1; }
+.ascii-characters, .halftone-slider { grid-column: 1 / -1; }
 .halftone-slider-heading { display: flex; align-items: baseline; justify-content: space-between; gap: .5rem; }
 .halftone-slider-value { color: inherit; font-variant-numeric: tabular-nums; }
 .halftone-slider input[type="range"] { margin: 0; padding: 0; min-height: 1.5rem; accent-color: var(--accent); }

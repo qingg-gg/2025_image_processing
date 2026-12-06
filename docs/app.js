@@ -45,7 +45,7 @@ function status(message, error = false) {
 
 function refreshControls() {
   byId('recolor').disabled = busy || !hasImage || palette.length === 0;
-  byId('gradient').disabled = busy || !hasImage || palette.length < 2;
+  byId('gradient').disabled = busy || !hasImage || palette.length === 0;
   byId('pixelate').disabled = busy || !hasImage;
   byId('ascii-generate').disabled = busy || !hasImage;
   byId('halftone-generate').disabled = busy || !hasImage;
@@ -248,7 +248,26 @@ function nearestColor(red, green, blue, colors) {
   return nearest;
 }
 
+function gradientBrightness(red, green, blue) {
+  return .299 * red + .587 * green + .114 * blue;
+}
+
+function singleSwatchTable(color) {
+  const [red, green, blue] = color;
+  const swatchBrightness = gradientBrightness(red, green, blue);
+  return Array.from({ length: 256 }, (_, gray) => {
+    if (red === green && green === blue) return [gray, gray, gray];
+    // Place the swatch at its own brightness between black and white.
+    if (gray <= swatchBrightness) {
+      return color.map((channel) => Math.round(channel * gray / swatchBrightness));
+    }
+    const ratio = (gray - swatchBrightness) / (255 - swatchBrightness);
+    return color.map((channel) => Math.round(channel + (255 - channel) * ratio));
+  });
+}
+
 function gradientTable(colors) {
+  if (colors.length === 1) return singleSwatchTable(colors[0]);
   return Array.from({ length: 256 }, (_, gray) => {
     const position = gray * (colors.length - 1) / 255;
     const index = Math.min(Math.floor(position), colors.length - 2);
@@ -274,7 +293,7 @@ function applyPalette(mode) {
       const blue = data[index + 2];
       let color;
       if (gradient) {
-        color = gradient[Math.round(.299 * red + .587 * green + .114 * blue)];
+        color = gradient[Math.round(gradientBrightness(red, green, blue))];
       } else {
         const key = (red << 16) | (green << 8) | blue;
         color = cachedColors.get(key);
@@ -315,51 +334,79 @@ byId('pixelate').onclick = () => perform('正在像素化…', () => {
   return '像素化完成。';
 });
 
-function asciiGrid() {
+function sampleGrid(columns, rows) {
+  const sampled = surface(columns, rows);
+  // Keep sampled colors on the source palette when rescaling the image.
+  sampled.imageSmoothingEnabled = false;
+  sampled.drawImage(original, 0, 0, columns, rows);
+  return sampled.getImageData(0, 0, columns, rows).data;
+}
+
+function pixelLuminance(data, index) {
+  return (.2126 * data[index] + .7152 * data[index + 1] + .0722 * data[index + 2]) / 255;
+}
+
+function pixelColor(data, index) {
+  return `rgb(${data[index]}, ${data[index + 1]}, ${data[index + 2]})`;
+}
+
+function svgPaint(color, opacity) {
+  return `fill="${color}"${opacity === 1 ? '' : ` fill-opacity="${opacity.toFixed(4)}"`}`;
+}
+
+function asciiGrid(glyphs, scale) {
   const columns = byId('ascii-columns').valueAsNumber;
-  const size = byId('ascii-size').valueAsNumber;
-  const glyph = asciiFont.weights[byId('ascii-weight').value][byId('ascii-char').value];
-  const [path, centerX, centerY, glyphWidth, glyphHeight] = glyph;
-  const scale = size / asciiFont.units;
-  const cellWidth = Math.max(asciiFont.advance, glyphWidth) * scale + byId('ascii-spacing').valueAsNumber;
-  const cellHeight = Math.max(size, glyphHeight * scale) + byId('ascii-leading').valueAsNumber;
+  const glyphWidth = Math.max(asciiFont.advance, ...glyphs.map((glyph) => glyph[3]));
+  const glyphHeight = Math.max(asciiFont.units, ...glyphs.map((glyph) => glyph[4]));
+  const cellWidth = glyphWidth * scale + byId('ascii-spacing').valueAsNumber;
+  const cellHeight = glyphHeight * scale + byId('ascii-leading').valueAsNumber;
   const rows = Math.max(1, Math.round(columns * cellWidth * original.height / (original.width * cellHeight)));
   const width = Math.ceil(columns * cellWidth);
   const height = Math.ceil(rows * cellHeight);
   if (columns * rows > 65536 || width * height > 32_000_000 || Math.max(width, height) > 16384) {
     throw new Error('點陣尺寸太大，請減少格數、字級或間距。');
   }
-  return { columns, rows, width, height, cellWidth, cellHeight, path, scale, centerX, centerY };
+  return { columns, rows, width, height, cellWidth, cellHeight };
 }
 
 byId('ascii-form').onsubmit = (event) => {
   event.preventDefault();
   if (!hasImage) return;
   return perform('正在產生 ASCII 點陣…', async () => {
-    const { columns, rows, width, height, cellWidth, cellHeight, path, scale, centerX, centerY } = asciiGrid();
-    const color = readHex(byId('ascii-color').value);
-    const sampled = surface(columns, rows);
-    sampled.drawImage(original, 0, 0, columns, rows);
-    const { data } = sampled.getImageData(0, 0, columns, rows);
+    const characters = [...byId('ascii-characters').value];
+    const font = asciiFont.weights[byId('ascii-weight').value];
+    const uniqueCharacters = [...new Set(characters)];
+    const glyphs = uniqueCharacters.map((character) => font[character]);
+    const glyphIndices = new Map(uniqueCharacters.map((character, index) => [character, index]));
+    const ramp = characters.map((character) => glyphIndices.get(character));
+    const scale = byId('ascii-size').valueAsNumber / asciiFont.units;
+    const { columns, rows, width, height, cellWidth, cellHeight } = asciiGrid(glyphs, scale);
+    const data = sampleGrid(columns, rows);
     const preview = surface(width, height);
-    const glyph = new Path2D(path);
-    const positions = [];
-    preview.fillStyle = color;
+    const paths = glyphs.map(([path]) => new Path2D(path));
+    const copies = [];
     for (let row = 0; row < rows; row++) {
       for (let column = 0; column < columns; column++) {
-        const alpha = data[(row * columns + column) * 4 + 3];
-        if (alpha < 128) continue;
+        const index = (row * columns + column) * 4;
+        if (!data[index + 3]) continue;
+        const opacity = data[index + 3] / 255;
+        const color = pixelColor(data, index);
+        const tone = Math.min(ramp.length - 1, Math.floor(pixelLuminance(data, index) * ramp.length));
+        const glyphIndex = ramp[tone];
+        const [, centerX, centerY] = glyphs[glyphIndex];
         const x = (column + .5) * cellWidth - centerX * scale;
         const y = (row + .5) * cellHeight + centerY * scale;
         preview.setTransform(scale, 0, 0, -scale, x, y);
-        preview.fill(glyph);
-        positions.push([x, y]);
+        preview.fillStyle = color;
+        preview.globalAlpha = opacity;
+        preview.fill(paths[glyphIndex]);
+        copies.push(`<use xlink:href="#glyph-${glyphIndex}" x="${x.toFixed(3)}" y="${y.toFixed(3)}" ${svgPaint(color, opacity)}/>\n`);
       }
       if (row % 32 === 31) await yieldToUI();
     }
-    if (!positions.length) throw new Error('這個格數下沒有可繪製的字元，請增加格數或選擇其他圖片。');
+    if (!copies.length) throw new Error('這個格數下沒有可繪製的字元，請增加格數或選擇其他圖片。');
     copyImage(result, preview.canvas);
-    vectorExport = () => svgFromAscii({ width, height, path, scale, color, positions });
+    vectorExport = () => svgFromAscii({ width, height, glyphs, scale, copies });
     hasResult = true;
     showCanvas(result, true);
     return 'ASCII 點陣已產生。';
@@ -378,9 +425,8 @@ byId('halftone-form').onsubmit = (event) => {
   if (!hasImage) return;
   return perform('正在產生半色調…', async () => {
     const columns = byId('halftone-columns').valueAsNumber;
-    const cutoff = byId('halftone-cutoff').valueAsNumber;
+    const cutoff = byId('halftone-cutoff').valueAsNumber / 100;
     const diameterRatio = byId('halftone-diameter').valueAsNumber / 100;
-    const color = readHex(byId('halftone-color').value);
     const rows = Math.max(1, Math.round(columns * original.height / original.width));
     const cell = 12;
     const width = columns * cell;
@@ -389,32 +435,30 @@ byId('halftone-form').onsubmit = (event) => {
       throw new Error('網屏尺寸太大，請減少橫向網點數。');
     }
 
-    const sampled = surface(columns, rows);
-    sampled.fillStyle = '#fff';
-    sampled.fillRect(0, 0, columns, rows);
-    sampled.imageSmoothingQuality = 'high';
-    sampled.drawImage(original, 0, 0, columns, rows);
-    const { data } = sampled.getImageData(0, 0, columns, rows);
+    const data = sampleGrid(columns, rows);
     const preview = surface(width, height);
-    preview.fillStyle = color;
     const circles = [];
     const maxRadius = cell * diameterRatio / 2;
     for (let row = 0; row < rows; row++) {
-      preview.beginPath();
       for (let column = 0; column < columns; column++) {
         const index = (row * columns + column) * 4;
-        const luminance = (.2126 * data[index] + .7152 * data[index + 1] + .0722 * data[index + 2]) / 255;
-        if (luminance >= cutoff / 100) continue;
+        if (!data[index + 3]) continue;
+        const opacity = data[index + 3] / 255;
+        const luminance = pixelLuminance(data, index);
+        if (luminance >= cutoff) continue;
         // 圓面積與暗度成正比。
-        const radius = Number((maxRadius * Math.sqrt(1 - luminance / (cutoff / 100))).toFixed(3));
+        const radius = Number((maxRadius * Math.sqrt(1 - luminance / cutoff)).toFixed(3));
         if (!radius) continue;
         const x = (column + .5) * cell;
         const y = (row + .5) * cell;
-        preview.moveTo(x + radius, y);
+        const color = pixelColor(data, index);
+        preview.beginPath();
         preview.arc(x, y, radius, 0, 2 * Math.PI);
-        circles.push(`<circle cx="${x}" cy="${y}" r="${radius}"/>\n`);
+        preview.fillStyle = color;
+        preview.globalAlpha = opacity;
+        preview.fill();
+        circles.push(`<circle cx="${x}" cy="${y}" r="${radius}" ${svgPaint(color, opacity)}/>\n`);
       }
-      preview.fill();
       if (row % 32 === 31) await yieldToUI();
     }
     if (!circles.length) throw new Error('目前設定沒有可繪製的網點，請提高亮度臨界值或換一張圖片。');
@@ -422,7 +466,7 @@ byId('halftone-form').onsubmit = (event) => {
     copyImage(result, preview.canvas);
     vectorExport = () => new Blob([
       `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">\n`,
-      `<g fill="${color}">\n`, circles.join(''), '</g>\n</svg>\n',
+      circles.join(''), '</svg>\n',
     ], { type: 'image/svg+xml' });
     hasResult = true;
     showCanvas(result, true);
@@ -430,11 +474,11 @@ byId('halftone-form').onsubmit = (event) => {
   });
 };
 
-function svgFromAscii({ width, height, path, scale, color, positions }) {
+function svgFromAscii({ width, height, glyphs, scale, copies }) {
   const header = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">\n`;
-  const glyph = `<defs><path id="glyph" d="${path}" transform="scale(${scale} ${-scale})"/></defs>\n`;
-  const copies = positions.map(([x, y]) => `<use xlink:href="#glyph" x="${x.toFixed(3)}" y="${y.toFixed(3)}"/>\n`);
-  return new Blob([header, glyph, `<g fill="${color}">\n`, ...copies, '</g>\n</svg>\n'], { type: 'image/svg+xml' });
+  const definitions = glyphs.map(([path], index) =>
+    `<path id="glyph-${index}" d="${path}" transform="scale(${scale} ${-scale})"/>\n`);
+  return new Blob([header, '<defs>\n', definitions.join(''), '</defs>\n', copies.join(''), '</svg>\n'], { type: 'image/svg+xml' });
 }
 
 function download(blob, extension) {

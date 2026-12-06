@@ -58,15 +58,14 @@
         <section>
           <form id="ascii-form">
             <div class="ascii-fields">
-              <label>字元<input id="ascii-char" type="text" value="*" maxlength="1" pattern="[!-~]" required autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="ascii-hint"></label>
+              <label class="ascii-characters">字元（由暗到亮）<input id="ascii-characters" type="text" value=".:+*#@" pattern="[!-~]+" required autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="ascii-hint"></label>
               <label>橫向格數<input id="ascii-columns" type="number" min="1" max="256" value="64" required></label>
               <label>字級（px）<input id="ascii-size" type="number" min="4" max="96" value="16" required></label>
               <label>字重<select id="ascii-weight"><option value="300">細體</option><option value="400" selected>標準</option><option value="700">粗體</option></select></label>
               <label>字距（px）<input id="ascii-spacing" type="number" min="0" max="64" value="2" required></label>
               <label>行距（px）<input id="ascii-leading" type="number" min="0" max="64" value="2" required></label>
-              <label>字色<input id="ascii-color" type="color" value="#e24559"></label>
             </div>
-            <p id="ascii-hint" class="ascii-hint">輸入一個英文字母、數字或 ASCII 符號。用透明底圖片可保留物件輪廓。</p>
+            <p id="ascii-hint" class="ascii-hint">輸入英文字母、數字或 ASCII 符號（不含空格）。每格依亮度選字，並沿用輸入圖片的顏色。只輸入一個字元時，每格都使用該字元。</p>
             <button id="ascii-generate" class="primary" type="submit" disabled>產生點陣</button>
           </form>
         </section>
@@ -87,9 +86,8 @@
                 <span class="halftone-slider-heading">最大圓點直徑（格距 %）<span class="halftone-slider-value" aria-hidden="true">95%</span></span>
                 <input id="halftone-diameter" type="range" min="1" max="100" step="1" value="95" data-unit="%">
               </label>
-              <label>網點顏色<input id="halftone-color" type="color" value="#e24559"></label>
             </div>
-            <p class="ascii-hint">暗部圓點較大，亮度達到臨界值的區域留白，匯出時為透明。</p>
+            <p class="ascii-hint">圓點沿用輸入圖片的顏色。暗部圓點較大，亮度達到臨界值的區域為透明。</p>
             <button id="halftone-generate" class="primary" type="submit" disabled>產生半色調</button>
           </form>
         </section>
