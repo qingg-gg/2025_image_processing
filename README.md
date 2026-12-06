@@ -20,6 +20,7 @@
 
 像素化：<img width="64" height="67" alt="sample-result (2)" src="https://github.com/user-attachments/assets/da0b240a-101d-4c65-9072-4c34fd2462a0" />
 
-ASCII 點陣：<img width="382" height="398" alt="sample-result (3)" src="https://github.com/user-attachments/assets/ecf3b795-12a8-4f63-a753-187e61318554" />
+ASCII 點陣：<img width="382" height="398" alt="sample-result (2)" src="https://github.com/user-attachments/assets/36f8de10-e98f-4b0c-bc57-cef896c74daa" />
 
-半色調：<img width="382" height="398" alt="sample-result (4)" src="https://github.com/user-attachments/assets/deca8f55-5964-416e-a118-6ef7e4e77786" />
+
+半色調：<img width="382" height="398" alt="sample-result (3)" src="https://github.com/user-attachments/assets/603b0294-084b-4a56-b58a-dc6f39f4f6be" />
